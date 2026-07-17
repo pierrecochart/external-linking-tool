@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="canonical" href="https://pierrecochart.github.io/external-linking-tool/">
+    <title>External Linking Tool — Reputable UK/US Source Finder | Pierre Cochart</title>
+    <meta name="description" content="Paste your article and automatically find reputable external links from Wikipedia, PubMed, GOV.UK, Crossref, and other UK/US sources for each anchor phrase, then place them with one click. Free.">
+    <meta property="og:title" content="External Linking Tool — Reputable UK/US Source Finder">
+    <meta property="og:description" content="Automatically find and place reputable external links from UK/US sources into your article. Free.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://pierrecochart.github.io/external-linking-tool/">
+    <meta property="og:image" content="https://placehold.co/1200x630/0F6E8C/FAFAF7?font=roboto&text=External+Linking+Tool">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://placehold.co/1200x630/0F6E8C/FAFAF7?font=roboto&text=External+Linking+Tool">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #191D22;
+            --primary-light: #565C64;
+            --accent: #0F6E8C;
+            --accent-hover: #0B5570;
+            --bg: #EFEEE7;
+            --surface: #FAFAF7;
+            --border: #DAD7CC;
+            --text: #191D22;
+            --text-light: #565C64;
+            --success: #2F8558;
+            --warning: #8A5A14;
+            --warning-bg: #FBF1E0;
+            --warning-border: #F0D9AE;
+
+            /* Sitewide aliases, used by the header/footer/SEO block */
+            --paper: var(--surface);
+            --panel: var(--bg);
+            --ink: var(--text);
+            --ink-soft: var(--text-light);
+            --line: var(--border);
+            --blueprint: var(--accent);
+            --blueprint-dark: var(--accent-hover);
+            --amber: #E8A33D;
+            --danger: #D14343;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'IBM Plex Mono', monospace;
+        }
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 0 0 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        h1, h2, h3 { color: var(--primary); font-family: var(--font-display); }
+        .container {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin: 0 1rem 2rem;
+        }
+        .page-wrap { padding: 0 1rem; }
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            resize: vertical;
+            box-sizing: border-box;
+            margin-bottom: 1rem;
+            background: var(--surface);
+            color: var(--text);
+        }
+        .controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        select {
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: var(--surface);
+            color: var(--text);
+            font-family: var(--font-body);
+        }
+        button {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: var(--font-body);
+            transition: all 0.2s;
+        }
+        button:hover { background-color: var(--accent-hover); }
+        button:disabled { background-color: #A9C9D4; cursor: not-allowed; }
+        .btn-outline {
+            background-color: transparent;
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 0.25rem 0.75rem;
+            font-size: 0.85rem;
+        }
+        .btn-outline:hover { background-color: var(--bg); }
+        .btn-success { background-color: var(--success); }
+        .btn-success:hover { background-color: #1F6B42; }
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-light);
+            display: none;
+        }
+        .spinner {
+            border: 3px solid rgba(0,0,0,0.1);
+            border-left-color: var(--accent);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .anchor-group {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            background: var(--surface);
+        }
+        .anchor-title {
+            display: inline-block;
+            background: #DCEAEE;
+            color: var(--accent-hover);
+            padding: 0.35rem 0.85rem;
+            border-radius: 999px;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        .option-row {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border);
+            gap: 1rem;
+        }
+        .option-row:last-child { border-bottom: none; }
+        .option-row:hover { background-color: var(--bg); }
+        .option-radio { margin-top: 3px; }
+        .option-content { flex-grow: 1; display: flex; flex-direction: column; }
+        .option-title { font-weight: 500; color: var(--primary); }
+        .option-url { font-size: 0.85rem; color: var(--text-light); }
+        .option-source {
+            font-size: 0.75rem;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            background: var(--bg);
+            color: var(--primary-light);
+            margin-right: 0.5rem;
+            display: inline-block;
+        }
+        .anchor-context {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            font-style: italic;
+            background: var(--bg);
+            border-left: 3px solid var(--border);
+            padding: 0.5rem 0.75rem;
+            margin-bottom: 1rem;
+            border-radius: 0 6px 6px 0;
+        }
+        .anchor-context mark {
+            background: var(--warning-bg);
+            color: var(--warning);
+            padding: 0 2px;
+            border-radius: 2px;
+            font-style: normal;
+        }
+        #actionArea {
+            display: none;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px dashed var(--border);
+        }
+        #finalOutputContainer, #previewContainer { display: none; }
+        .warning-box {
+            background: var(--warning-bg);
+            border: 1px solid var(--warning-border);
+            color: var(--warning);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        .warning-box.visible { display: block; }
+        .warning-box ul { margin: 0.35rem 0 0 1.1rem; padding: 0; }
+        .added-link {
+            background: var(--warning-bg);
+            padding: 1px 4px;
+            border-radius: 3px;
+            text-decoration: underline;
+            color: var(--warning);
+        }
+        #previewContent {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+            background: var(--surface);
+            max-height: 400px;
+            overflow-y: auto;
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+        #previewContent p { margin: 0 0 1em; }
+        #previewContent a { color: var(--accent); }
+        .preview-caption {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            margin-bottom: 0.5rem;
+        }
+        #historyModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(25, 29, 34, 0.6);
+            z-index: 250;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        #historyModal.visible { display: flex; }
+        #historyModalBox {
+            background: var(--surface);
+            border-radius: 12px;
+            max-width: 640px;
+            width: 100%;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        #historyModalHeader {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        #historyListContainer {
+            padding: 1rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+        .history-entry {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem;
+            margin-bottom: 0.65rem;
+            display: flex;
+            justify-content: space-between;
+            gap: 0.75rem;
+            align-items: flex-start;
+        }
+        .history-entry-meta { font-size: 0.8rem; color: var(--text-light); margin-top: 0.15rem; }
+        .history-entry-snippet { font-size: 0.8rem; color: var(--text-light); margin-top: 0.25rem; }
+
+        /* --- Site header --- */
+        .site-header { background: var(--paper); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 200; font-family: var(--font-body); }
+        .site-header__ruler { height: 4px; background-image: repeating-linear-gradient(90deg, var(--blueprint) 0 1px, transparent 1px 12px); opacity: 0.5; }
+        .site-header__inner { max-width: 1140px; margin: 0 auto; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; }
+        .site-header__brand { text-decoration: none; color: var(--ink); line-height: 1.1; }
+        .site-header__eyebrow { display: block; font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.14em; color: var(--blueprint); text-transform: uppercase; margin-bottom: 2px; }
+        .site-header__wordmark { display: block; font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; color: var(--ink); }
+        .nav-toggle { display: none; flex-direction: column; gap: 4px; background: none; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; padding: 8px 10px; }
+        .nav-toggle span { width: 18px; height: 2px; background: var(--ink); display: block; }
+        .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+        .site-nav__list { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+        .site-nav__item { position: relative; }
+        .site-nav__link { background: none; border: none; font: inherit; font-family: var(--font-body); font-weight: 500; font-size: 0.92rem; cursor: pointer; padding: 9px 12px; color: var(--ink); text-decoration: none; display: inline-block; border-radius: 4px; }
+        .site-nav__link:hover, .site-nav__link:focus { color: var(--blueprint); background: var(--panel); }
+        .dropdown { list-style: none; margin: 0; padding: 6px; position: absolute; top: 100%; left: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 10px 28px rgba(25,29,34,0.10); min-width: 250px; opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .15s ease, transform .15s ease, visibility .15s; }
+        .has-dropdown:hover .dropdown, .has-dropdown:focus-within .dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+        .dropdown li a { display: block; padding: 8px 10px; color: var(--ink); text-decoration: none; border-radius: 4px; font-size: 0.88rem; border-left: 2px solid transparent; }
+        .dropdown li a:hover, .dropdown li a:focus { background: var(--panel); border-left-color: var(--blueprint); color: var(--blueprint-dark); }
+        @media (max-width: 860px) {
+          .nav-toggle { display: flex; }
+          .site-nav { display: none; width: 100%; order: 3; }
+          .site-nav.is-open { display: block; }
+          .site-nav__list { flex-direction: column; gap: 0; }
+          .site-nav__item { width: 100%; }
+          .dropdown { position: static; opacity: 1; visibility: visible; transform: none; box-shadow: none; border: none; display: none; padding-left: 10px; }
+          .has-dropdown.is-open .dropdown { display: block; }
+          .site-header__inner { flex-wrap: wrap; }
+        }
+
+        /* --- SEO content block --- */
+        .tool-content { max-width: 780px; margin: 64px auto 0; padding: 0 1rem; font-family: var(--font-body); color: var(--ink); line-height: 1.65; }
+        .tool-content h2 { font-family: var(--font-display); font-size: 1.5rem; margin: 40px 0 14px; color: var(--ink); }
+        .tool-content p { font-size: 0.98rem; color: var(--ink-soft); margin: 0 0 14px; }
+        .faq-item { position: relative; border: 1px solid var(--line); border-radius: 6px; padding: 4px 16px; margin-bottom: 10px; background: var(--paper); }
+        .faq-item::before, .faq-item::after { content: ""; position: absolute; width: 10px; height: 10px; border-color: var(--blueprint); border-style: solid; opacity: 0.6; }
+        .faq-item::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+        .faq-item::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+        .faq-item summary { cursor: pointer; font-weight: 600; padding: 14px 0; font-size: 0.96rem; list-style: none; }
+        .faq-item summary::-webkit-details-marker { display: none; }
+        .faq-item summary::after { content: "+"; float: right; font-family: var(--font-mono); color: var(--blueprint); }
+        .faq-item[open] summary::after { content: "–"; }
+        .faq-item p { padding-bottom: 14px; margin: 0; }
+        .related-tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+        .related-tools__card { position: relative; display: block; border: 1px solid var(--line); border-radius: 6px; padding: 18px; text-decoration: none; background: var(--paper); transition: border-color .15s ease; }
+        .related-tools__card:hover { border-color: var(--blueprint); }
+        .related-tools__card::before, .related-tools__card::after { content: ""; position: absolute; width: 10px; height: 10px; border-color: var(--blueprint); border-style: solid; opacity: 0.6; }
+        .related-tools__card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+        .related-tools__card::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+        .related-tools__eyebrow { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blueprint); margin: 0 0 6px; }
+        .related-tools__name { font-family: var(--font-display); font-weight: 600; font-size: 0.98rem; color: var(--ink); margin: 0 0 4px; }
+        .related-tools__desc { font-size: 0.85rem; color: var(--ink-soft); margin: 0; }
+        @media (max-width: 720px) { .related-tools { grid-template-columns: 1fr; } }
+
+        /* --- Buy Me a Coffee card --- */
+        .bmc-card { margin: 32px 1rem 0; text-align: center; border-top: 1px solid var(--line); padding-top: 24px; }
+        .bmc-card__icon { font-size: 1.4rem; margin-bottom: 6px; }
+        .bmc-card__heading { font-family: var(--font-display); font-weight: 600; font-size: 0.98rem; color: var(--ink); margin: 0 0 6px; }
+        .bmc-card__text { font-size: 12.5px; color: var(--ink-soft); margin-bottom: 14px; line-height: 1.5; }
+        .bmc-card__button { display: inline-flex; align-items: center; gap: 8px; background: var(--blueprint); color: #fff; text-decoration: none; font-family: var(--font-body); font-weight: 600; font-size: 0.85rem; padding: 10px 18px; border-radius: 6px; transition: background .15s ease; }
+        .bmc-card__button:hover { background: var(--blueprint-dark); }
+        .bmc-card__button svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+        /* --- Site footer --- */
+        .site-footer { background: var(--panel); border-top: 1px solid var(--line); margin: 60px calc(-50vw + 50%) 0; padding-left: calc(50vw - 50%); padding-right: calc(50vw - 50%); font-family: var(--font-body); }
+        .site-footer__cta { border-bottom: 1px solid var(--line); }
+        .site-footer__cta-inner { max-width: 1140px; margin: 0 auto; padding: 36px 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+        .site-footer__cta-text { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blueprint); margin: 0 0 4px; }
+        .site-footer__cta-heading { font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; color: var(--ink); margin: 0; }
+        .site-footer__cta-link { font-family: var(--font-body); font-weight: 600; font-size: 0.9rem; color: #fff; background: var(--blueprint); text-decoration: none; padding: 12px 20px; border-radius: 6px; white-space: nowrap; transition: background .15s ease; }
+        .site-footer__cta-link:hover { background: var(--blueprint-dark); }
+        .site-footer__inner { max-width: 1140px; margin: 0 auto; padding: 40px 20px 20px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+        .site-footer__col h3 { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+        .site-footer__col ul { list-style: none; margin: 0; padding: 0; }
+        .site-footer__col li { margin-bottom: 8px; }
+        .site-footer__col a { color: var(--ink); text-decoration: none; font-size: 0.9rem; }
+        .site-footer__col a:hover { color: var(--blueprint); text-decoration: underline; }
+        .site-footer__bottom { max-width: 1140px; margin: 0 auto; padding: 18px 20px 30px; border-top: 1px solid var(--line); font-size: 0.82rem; color: var(--ink-soft); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+        .site-footer__bottom a { color: var(--ink-soft); }
+        .site-footer__bottom a:hover { color: var(--blueprint); }
+        @media (max-width: 860px) { .site-footer__inner { grid-template-columns: repeat(2, 1fr); } }
+    </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-header__ruler"></div>
+  <div class="site-header__inner">
+    <a class="site-header__brand" href="https://pierrecochart.github.io/">
+      <span class="site-header__eyebrow">Free Web Toolkit</span>
+      <span class="site-header__wordmark">Pierre Cochart</span>
+    </a>
+
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="siteNav">
+      <span></span><span></span><span></span>
+      <span class="sr-only">Menu</span>
+    </button>
+
+    <nav class="site-nav" id="siteNav">
+      <ul class="site-nav__list">
+        <li class="site-nav__item has-dropdown">
+          <button class="site-nav__link" aria-expanded="false">Image &amp; Media</button>
+          <ul class="dropdown">
+            <li><a href="https://pierrecochart.github.io/image-cropper/">Bulk Image Cropper</a></li>
+            <li><a href="https://pierrecochart.github.io/image-background-remover/">Image Background Remover</a></li>
+            <li><a href="https://pierrecochart.github.io/color-palette-generator/">Color Palette Generator</a></li>
+            <li><a href="https://pierrecochart.github.io/duotone-generator/">Duotone Generator</a></li>
+            <li><a href="https://pierrecochart.github.io/image-dithering-tool/">Image Dithering Tool</a></li>
+            <li><a href="https://pierrecochart.github.io/advanced-image-cropping-tool/">Advanced Image Cropper</a></li>
+            <li><a href="https://pierrecochart.github.io/image-to-webp-converter/">Image to WebP Converter</a></li>
+            <li><a href="https://pierrecochart.github.io/quickfav-favicon-maker/">QuickFav Favicon Maker</a></li>
+            <li><a href="https://pierrecochart.github.io/svg-cleaner/">SVG Cleaner</a></li>
+            <li><a href="https://pierrecochart.github.io/code-screenshot-image-creator/">Code Screenshot Generator</a></li>
+          </ul>
+        </li>
+        <li class="site-nav__item has-dropdown">
+          <button class="site-nav__link" aria-expanded="false">SEO &amp; Content</button>
+          <ul class="dropdown">
+            <li><a href="https://pierrecochart.github.io/canonical-generating-tool/">Canonical Generator</a></li>
+            <li><a href="https://pierrecochart.github.io/useful-links-builder/">Useful Links Builder</a></li>
+            <li><a href="https://pierrecochart.github.io/hreflang-generator-tool/">Hreflang Generator</a></li>
+            <li><a href="https://pierrecochart.github.io/website-migration-bulk-redirect-tool/">Bulk Redirect Mapper</a></li>
+            <li><a href="https://pierrecochart.github.io/google-dork-search-operator-tool/">Google Dork Builder</a></li>
+            <li><a href="https://pierrecochart.github.io/keyword-mixer-tool/">Keyword Mixer</a></li>
+            <li><a href="https://pierrecochart.github.io/SERP-Snippet-Viewer-Optimiser/">SERP Simulator</a></li>
+            <li><a href="https://pierrecochart.github.io/seo-bulk-header-audit-tool/">SEO Header Audit</a></li>
+            <li><a href="https://pierrecochart.github.io/faq-generator/">FAQ &amp; Schema Generator</a></li>
+            <li><a href="https://pierrecochart.github.io/internal-link-weaver/">Internal Link Weaver</a></li>
+            <li><a href="https://pierrecochart.github.io/word-character-counter-read-time/">Word &amp; Character Counter</a></li>
+            <li><a href="https://pierrecochart.github.io/ai-blog-summarizer-button-generator/">AI Blog Summarizer</a></li>
+            <li><a href="https://pierrecochart.github.io/keyword-striking-distance/">Striking Distance Analyzer</a></li>
+            <li><a href="https://pierrecochart.github.io/internal-link-anchor-auditor/">Anchor Text Auditor</a></li>
+            <li><a href="https://pierrecochart.github.io/content-decay-radar/">Content Decay Radar</a></li>
+            <li><a href="https://pierrecochart.github.io/ctr-benchmark-builder/">CTR Benchmark Builder</a></li>
+            <li><a href="https://pierrecochart.github.io/external-linking-tool/">External Linking Tool</a></li>
+          </ul>
+        </li>
+        <li class="site-nav__item has-dropdown">
+          <button class="site-nav__link" aria-expanded="false">PPC &amp; Analytics</button>
+          <ul class="dropdown">
+            <li><a href="https://pierrecochart.github.io/google-adwords-campaign-architect-tool/">AdWords Architect</a></li>
+            <li><a href="https://pierrecochart.github.io/roas-modeller/">ROAS Modeller</a></li>
+            <li><a href="https://pierrecochart.github.io/statistical-significance-calculator/">Significance Calculator</a></li>
+          </ul>
+        </li>
+        <li class="site-nav__item has-dropdown">
+          <button class="site-nav__link" aria-expanded="false">Development</button>
+          <ul class="dropdown">
+            <li><a href="https://pierrecochart.github.io/document-html-link-remover/">Link Remover Tool</a></li>
+            <li><a href="https://pierrecochart.github.io/word-doc-content-sanitizer/">Word Content Sanitizer</a></li>
+            <li><a href="https://pierrecochart.github.io/github-website-builder/">GitHub Website Builder</a></li>
+            <li><a href="https://pierrecochart.github.io/html-editor/">HTML Editor</a></li>
+            <li><a href="https://pierrecochart.github.io/app-store-event-previewer/">App Store Event Previewer</a></li>
+          </ul>
+        </li>
+        <li class="site-nav__item">
+          <a class="site-nav__link" href="https://searchfoundry.co.uk" target="_blank" rel="noopener">SEO/PPC Help ↗</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="page-wrap" style="margin-top: 2rem;">
+    <div class="container">
+        <div class="header-row">
+            <div>
+                <h1>External Linking Tool (UK/US Sources)</h1>
+                <p>Paste your content below. The tool scans for anchor phrases and fetches reputable resources from US and UK sources (Wikipedia, Crossref, Europe PMC, Library of Congress, GOV.UK, OpenAlex, Federal Register, and PubMed).</p>
+            </div>
+            <button class="btn-outline btn-small" style="white-space:nowrap;" onclick="openHistoryModal()">Run History</button>
+        </div>
+
+        <textarea id="articleInput" placeholder="Paste your HTML, Markdown, or Plain Text here..."></textarea>
+
+        <div class="controls">
+            <select id="formatSelect">
+                <option value="auto">Auto-Detect Format</option>
+                <option value="html">HTML</option>
+                <option value="markdown">Markdown</option>
+                <option value="plaintext">Plain Text</option>
+            </select>
+            <select id="anchorLengthSelect">
+                <option value="2-2">Link text: short phrases only (2 words)</option>
+                <option value="2-3" selected>Link text: short-medium phrases (2–3 words)</option>
+                <option value="2-4">Link text: short-long phrases (2–4 words)</option>
+            </select>
+            <button id="analyzeBtn" onclick="processArticle()">Find Link Opportunities</button>
+        </div>
+    </div>
+    <div id="loading" class="loading">
+        <div class="spinner"></div><br>
+        Scanning UK & US APIs for reputable links...
+    </div>
+    <div id="topActionBar" class="container" style="display:none; position:sticky; top:calc(0.75rem + 78px); z-index:150; padding:1rem 1.5rem; box-shadow:0 6px 16px -4px rgba(25,29,34,0.15);">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+            <span id="selectedCountTop" style="font-size:0.9rem; color:var(--text-light);">0 links selected</span>
+            <button class="btn-success" onclick="placeLinks()">Add links to article</button>
+        </div>
+    </div>
+    <div id="resultsArea" class="container" style="background:transparent; border:none; box-shadow:none; padding:0;"></div>
+    <div id="actionArea" class="container">
+        <div id="dupWarning" class="warning-box"></div>
+        <div id="diversityWarning" class="warning-box"></div>
+
+        <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
+            <label style="display:flex; align-items:center; gap:0.4rem; font-size:0.9rem; color:var(--text-light);">
+                <input type="checkbox" id="nofollowToggle"> Mark links as nofollow
+            </label>
+            <span id="selectedCount" style="font-size:0.9rem; color:var(--text-light);">0 links selected</span>
+        </div>
+        <div id="linkRatioNote" style="font-size:0.85rem; color:var(--text-light); margin-bottom:1rem;"></div>
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <button id="placeLinksBtn" class="btn-success" onclick="placeLinks()">Add links to article</button>
+        </div>
+
+        <div id="finalOutputContainer" style="margin-top: 1.5rem;">
+            <h3>Final Content</h3>
+            <textarea id="finalOutput" readonly></textarea>
+            <button onclick="copyToClipboard()">Copy to Clipboard</button>
+        </div>
+
+        <div id="previewContainer" style="margin-top: 1.5rem;">
+            <h3>Preview</h3>
+            <p class="preview-caption">Highlighted text shows newly added links. For Markdown output, all links (including any that already existed) render the same way — this preview is a rough visual aid, not your final copy.</p>
+            <div id="previewContent"></div>
+        </div>
+    </div>
+
+    <div class="bmc-card">
+        <div class="bmc-card__icon">☕</div>
+        <p class="bmc-card__heading">This tool is free to use</p>
+        <p class="bmc-card__text">If it saved you some time, consider buying me a coffee to support future updates.</p>
+        <a class="bmc-card__button" href="https://www.buymeacoffee.com/PierreCochart" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 10h14a2 2 0 0 1 2 2v1a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 12h1a2 2 0 0 1 2 2 3 3 0 0 1-3 3h-1" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 3c-.5 1-.5 1.8 0 2.5M12 3c-.5 1-.5 1.8 0 2.5M16 3c-.5 1-.5 1.8 0 2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            Buy me a coffee
+        </a>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- SEO CONTENT BLOCK -->
+    <!-- ============================================================ -->
+    <section class="tool-content">
+
+      <h2>What does the External Linking Tool do?</h2>
+      <p>This tool scans your article for candidate anchor phrases, then searches eight reputable UK and US sources — Wikipedia, Crossref, Europe PMC, the Library of Congress, GOV.UK, OpenAlex, the Federal Register, and PubMed — for pages worth citing against each one. For every anchor it finds real matches for, you get a set of source options with a sentence-level preview of where that phrase appears in your article, so you can judge fit before linking. Pick a source (or "do not link this phrase") for each, then place every chosen link into your HTML, Markdown, or plain text in one click.</p>
+      <p>A spacing engine spreads placed links across the article rather than bunching them near the top, and live warnings flag if you've selected the same page twice or if your selections skew too heavily toward one source domain. Every completed scan is saved to a local run history so you can come back and reload it later.</p>
+
+      <h2>Frequently asked questions</h2>
+
+      <div class="faq-item">
+        <details>
+          <summary>Is the External Linking Tool free to use?</summary>
+          <p>Yes, completely free with no account or usage limit.</p>
+        </details>
+      </div>
+
+      <div class="faq-item">
+        <details>
+          <summary>Is my article content uploaded anywhere?</summary>
+          <p>Your full article text stays in your browser and is never uploaded anywhere. However, this tool works by searching external sources, so the short anchor phrases it extracts (2–4 word keyword phrases, not your full article) are sent to public third-party APIs — Wikipedia, Crossref, Europe PMC, GOV.UK, and the others listed above — to find matching pages. That's how the source suggestions are generated; there's no way to search external databases without sending them something to search for.</p>
+        </details>
+      </div>
+
+      <div class="faq-item">
+        <details>
+          <summary>What sources does it search?</summary>
+          <p>Wikipedia, Crossref (academic), Europe PMC (UK medical/science), the Library of Congress (US government), GOV.UK (UK government), OpenAlex (academic research), the Federal Register (US government), and PubMed (US medical/science) — a deliberate mix of encyclopaedic, academic, and government sources across both countries, rather than one dominant source type.</p>
+        </details>
+      </div>
+
+      <div class="faq-item">
+        <details>
+          <summary>Why does it suggest "nofollow" as an option?</summary>
+          <p>It's a checkbox you control, not a default recommendation either way — some sites nofollow all external links as house style, others follow reputable ones deliberately to pass some authority signal outward. The tool just makes it a one-click choice rather than something you'd have to edit into every link manually afterward.</p>
+        </details>
+      </div>
+
+      <div class="faq-item">
+        <details>
+          <summary>How does it decide where to place each link in my article?</summary>
+          <p>If an anchor phrase appears more than once, the tool doesn't automatically take the first occurrence — it divides the article into even zones based on how many links are being placed, and picks whichever occurrence falls closest to that link's target zone, while also trying to keep newly placed links from landing too close together. This spreads links across the whole piece instead of clustering them near the introduction.</p>
+        </details>
+      </div>
+
+      <div class="faq-item">
+        <details>
+          <summary>Is my run history stored anywhere?</summary>
+          <p>Yes, in your browser's local storage on this device only — up to the 20 most recent runs, each with the article text and the source options found. Nothing is stored on a server; use the "Clear All" button in the Run History panel to remove it.</p>
+        </details>
+      </div>
+
+      <h2>Related tools</h2>
+      <div class="related-tools">
+        <a class="related-tools__card" href="https://pierrecochart.github.io/internal-link-weaver/">
+          <p class="related-tools__eyebrow">SEO &amp; Content</p>
+          <p class="related-tools__name">Internal Link Weaver</p>
+          <p class="related-tools__desc">Add internal links into the same article alongside your new external ones.</p>
+        </a>
+        <a class="related-tools__card" href="https://pierrecochart.github.io/internal-link-anchor-auditor/">
+          <p class="related-tools__eyebrow">SEO &amp; Content</p>
+          <p class="related-tools__name">Anchor Text Auditor</p>
+          <p class="related-tools__desc">Check whether your internal anchor text is as strong as your new external links.</p>
+        </a>
+        <a class="related-tools__card" href="https://pierrecochart.github.io/word-character-counter-read-time/">
+          <p class="related-tools__eyebrow">SEO &amp; Content</p>
+          <p class="related-tools__name">Word &amp; Character Counter</p>
+          <p class="related-tools__desc">Check your article length against the tool's suggested external link ratio.</p>
+        </a>
+      </div>
+
+    </section>
+</div>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "Is the External Linking Tool free to use?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, completely free with no account or usage limit." } },
+    { "@type": "Question", "name": "Is my article content uploaded anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "Your full article text stays in your browser. Short anchor phrases extracted from it are sent to public third-party APIs like Wikipedia and GOV.UK to find matching pages, which is how the source suggestions are generated." } },
+    { "@type": "Question", "name": "What sources does it search?", "acceptedAnswer": { "@type": "Answer", "text": "Wikipedia, Crossref, Europe PMC, the Library of Congress, GOV.UK, OpenAlex, the Federal Register, and PubMed." } },
+    { "@type": "Question", "name": "Why does it suggest nofollow as an option?", "acceptedAnswer": { "@type": "Answer", "text": "It's a user-controlled checkbox, not a default recommendation, since site policy on following external links varies." } },
+    { "@type": "Question", "name": "How does it decide where to place each link in my article?", "acceptedAnswer": { "@type": "Answer", "text": "It divides the article into even zones based on the number of links being placed and picks the occurrence of each anchor phrase closest to its target zone, spreading links across the piece." } },
+    { "@type": "Question", "name": "Is my run history stored anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, in your browser's local storage on this device only, up to the 20 most recent runs. Nothing is stored on a server." } }
+  ]
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "External Linking Tool",
+  "url": "https://pierrecochart.github.io/external-linking-tool/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any (runs in browser)",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" },
+  "creator": { "@type": "Person", "name": "Pierre Cochart", "url": "https://pierrecochart.github.io/" }
+}
+</script>
+
+<footer class="site-footer">
+  <div class="site-footer__cta">
+    <div class="site-footer__cta-inner">
+      <div>
+        <p class="site-footer__cta-text">Need more than a free tool?</p>
+        <p class="site-footer__cta-heading">The Search Foundry runs SEO &amp; PPC strategy for growing brands.</p>
+      </div>
+      <a class="site-footer__cta-link" href="https://searchfoundry.co.uk" target="_blank" rel="noopener">Talk to the agency ↗</a>
+    </div>
+  </div>
+
+  <div class="site-footer__inner">
+    <div class="site-footer__col">
+      <h3>Image &amp; Media</h3>
+      <ul>
+        <li><a href="https://pierrecochart.github.io/image-cropper/">Bulk Image Cropper</a></li>
+        <li><a href="https://pierrecochart.github.io/image-background-remover/">Image Background Remover</a></li>
+        <li><a href="https://pierrecochart.github.io/color-palette-generator/">Color Palette Generator</a></li>
+        <li><a href="https://pierrecochart.github.io/duotone-generator/">Duotone Generator</a></li>
+        <li><a href="https://pierrecochart.github.io/image-dithering-tool/">Image Dithering Tool</a></li>
+        <li><a href="https://pierrecochart.github.io/advanced-image-cropping-tool/">Advanced Image Cropper</a></li>
+        <li><a href="https://pierrecochart.github.io/image-to-webp-converter/">Image to WebP Converter</a></li>
+        <li><a href="https://pierrecochart.github.io/quickfav-favicon-maker/">QuickFav Favicon Maker</a></li>
+        <li><a href="https://pierrecochart.github.io/svg-cleaner/">SVG Cleaner</a></li>
+        <li><a href="https://pierrecochart.github.io/code-screenshot-image-creator/">Code Screenshot Generator</a></li>
+      </ul>
+    </div>
+    <div class="site-footer__col">
+      <h3>SEO &amp; Content</h3>
+      <ul>
+        <li><a href="https://pierrecochart.github.io/canonical-generating-tool/">Canonical Generator</a></li>
+        <li><a href="https://pierrecochart.github.io/useful-links-builder/">Useful Links Builder</a></li>
+        <li><a href="https://pierrecochart.github.io/hreflang-generator-tool/">Hreflang Generator</a></li>
+        <li><a href="https://pierrecochart.github.io/website-migration-bulk-redirect-tool/">Bulk Redirect Mapper</a></li>
+        <li><a href="https://pierrecochart.github.io/google-dork-search-operator-tool/">Google Dork Builder</a></li>
+        <li><a href="https://pierrecochart.github.io/keyword-mixer-tool/">Keyword Mixer</a></li>
+        <li><a href="https://pierrecochart.github.io/SERP-Snippet-Viewer-Optimiser/">SERP Simulator</a></li>
+        <li><a href="https://pierrecochart.github.io/seo-bulk-header-audit-tool/">SEO Header Audit</a></li>
+        <li><a href="https://pierrecochart.github.io/faq-generator/">FAQ &amp; Schema Generator</a></li>
+        <li><a href="https://pierrecochart.github.io/internal-link-weaver/">Internal Link Weaver</a></li>
+        <li><a href="https://pierrecochart.github.io/word-character-counter-read-time/">Word &amp; Character Counter</a></li>
+        <li><a href="https://pierrecochart.github.io/keyword-striking-distance/">Striking Distance Analyzer</a></li>
+        <li><a href="https://pierrecochart.github.io/internal-link-anchor-auditor/">Anchor Text Auditor</a></li>
+        <li><a href="https://pierrecochart.github.io/content-decay-radar/">Content Decay Radar</a></li>
+        <li><a href="https://pierrecochart.github.io/ctr-benchmark-builder/">CTR Benchmark Builder</a></li>
+        <li><a href="https://pierrecochart.github.io/external-linking-tool/">External Linking Tool</a></li>
+      </ul>
+    </div>
+    <div class="site-footer__col">
+      <h3>PPC &amp; Analytics</h3>
+      <ul>
+        <li><a href="https://pierrecochart.github.io/google-adwords-campaign-architect-tool/">AdWords Architect</a></li>
+        <li><a href="https://pierrecochart.github.io/roas-modeller/">ROAS Modeller</a></li>
+        <li><a href="https://pierrecochart.github.io/statistical-significance-calculator/">Significance Calculator</a></li>
+      </ul>
+    </div>
+    <div class="site-footer__col">
+      <h3>Development</h3>
+      <ul>
+        <li><a href="https://pierrecochart.github.io/document-html-link-remover/">Link Remover Tool</a></li>
+        <li><a href="https://pierrecochart.github.io/word-doc-content-sanitizer/">Word Content Sanitizer</a></li>
+        <li><a href="https://pierrecochart.github.io/github-website-builder/">GitHub Website Builder</a></li>
+        <li><a href="https://pierrecochart.github.io/html-editor/">HTML Editor</a></li>
+        <li><a href="https://pierrecochart.github.io/app-store-event-previewer/">App Store Event Previewer</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="site-footer__bottom">
+    <p>&copy; <span id="footerYear"></span> <a href="https://uk.linkedin.com/in/pierrecochart">Pierre Cochart</a>. Free, open-source, client-side tools.</p>
+    <p>Built &amp; maintained by <a href="https://searchfoundry.co.uk" target="_blank" rel="noopener">The Search Foundry</a></p>
+  </div>
+</footer>
+
+<!-- Floating BMC widget — standard on every page -->
+<script data-name="BMC-Widget" data-cfasync="false" src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js" data-id="PierreCochart" data-description="Support me on Buy me a coffee!" data-message="" data-color="#0F6E8C" data-position="Right" data-x_margin="18" data-y_margin="18"></script>
+
+    <div id="historyModal">
+        <div id="historyModalBox">
+            <div id="historyModalHeader">
+                <div>
+                    <h3 style="margin:0;">Run History</h3>
+                    <p style="margin:0.15rem 0 0; font-size:0.8rem; color:var(--text-light);">Saved locally in this browser.</p>
+                </div>
+                <div style="display:flex; gap:0.75rem; align-items:center;">
+                    <button class="btn-outline btn-small" onclick="clearRunHistory()">Clear All</button>
+                    <button class="btn-outline btn-small" onclick="closeHistoryModal()">Close</button>
+                </div>
+            </div>
+            <div id="historyListContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        const stopWords = new Set(["the", "and", "for", "with", "from", "that", "this", "they", "have", "been", "would", "what", "about", "which", "when", "there", "their", "more", "will", "some", "than", "these", "other", "into", "could", "then", "them", "also", "your", "only", "very", "just", "much", "must", "like"]);
+        const MIN_SPACING_FRACTION = 0.05; // don't place two new links within ~5% of article length of each other, if avoidable
+        const HISTORY_KEY = 'linkPlacementToolHistory_v1';
+        const HISTORY_LIMIT = 20;
+
+        let currentRunData = null; // { articleText, anchors: [{ anchor, links: [...] }] } \u2014 populated after each successful scan
+
+        // --- 1. TEXT ANALYSIS & ANCHOR EXTRACTION ---
+        function extractAnchorTexts(text, maxKeywords, minWords, maxWords) {
+            let cleanText = text.replace(/<[^>]*>?/gm, ' ').toLowerCase().replace(/[^\w\s]/g, '');
+            const words = cleanText.split(/\s+/).filter(Boolean);
+            const phraseCounts = {};
+
+            for (let n = minWords; n <= maxWords; n++) {
+                for (let i = 0; i <= words.length - n; i++) {
+                    const gram = words.slice(i, i + n);
+                    if (gram.some(w => w.length <= 3 || stopWords.has(w))) continue;
+                    const phrase = gram.join(' ');
+                    phraseCounts[phrase] = (phraseCounts[phrase] || 0) + 1;
+                }
+            }
+
+            const candidates = Object.keys(phraseCounts).sort((a, b) => {
+                if (phraseCounts[b] !== phraseCounts[a]) return phraseCounts[b] - phraseCounts[a];
+                return b.split(' ').length - a.split(' ').length;
+            });
+
+            const chosen = [];
+            for (const c of candidates) {
+                if (chosen.length >= maxKeywords) break;
+                const isRedundant = chosen.some(existing => existing.includes(c) || c.includes(existing));
+                if (!isRedundant) chosen.push(c);
+            }
+            return chosen;
+        }
+
+        // --- 2. US & UK API FETCHING ---
+        async function fetchWikipedia(query) {
+            try {
+                const res = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&utf8=&format=json&origin=*`);
+                const data = await res.json();
+                return data.query.search.slice(0, 2).map(r => ({
+                    source: 'Wikipedia (US)',
+                    title: r.title,
+                    url: `https://en.wikipedia.org/wiki/${encodeURIComponent(r.title.replace(/ /g, '_'))}`
+                }));
+            } catch (e) { return []; }
+        }
+        async function fetchCrossref(query) {
+            try {
+                const res = await fetch(`https://api.crossref.org/works?query=${encodeURIComponent(query)}&select=title,URL&rows=2`);
+                const data = await res.json();
+                return data.message.items.map(item => ({
+                    source: 'Crossref (US/Intl Academic)',
+                    title: item.title[0] || 'Unknown Title',
+                    url: item.URL
+                }));
+            } catch (e) { return []; }
+        }
+        async function fetchEuropePMC(query) {
+            try {
+                const res = await fetch(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(query)}&format=json&resultType=lite`);
+                const data = await res.json();
+                const results = data.resultList?.result || [];
+                return results.slice(0, 2).map(r => ({
+                    source: 'Europe PMC (UK Medical/Science)',
+                    title: r.title,
+                    url: `https://europepmc.org/article/${r.source}/${r.id}`
+                }));
+            } catch (e) { return []; }
+        }
+        async function fetchLoC(query) {
+            try {
+                const res = await fetch(`https://www.loc.gov/search/?q=${encodeURIComponent(query)}&fo=json`);
+                const data = await res.json();
+                const results = data.results || [];
+                return results.filter(r => r.url && r.title).slice(0, 2).map(r => ({
+                    source: 'Library of Congress (US Gov)',
+                    title: r.title,
+                    url: r.url
+                }));
+            } catch (e) { return []; }
+        }
+        async function fetchGovUK(query) {
+            try {
+                const res = await fetch(`https://www.gov.uk/api/search.json?q=${encodeURIComponent(query)}&count=2`);
+                const data = await res.json();
+                const results = data.results || [];
+                return results.filter(r => r.link && r.title).slice(0, 2).map(r => ({
+                    source: 'GOV.UK (UK Government)',
+                    title: r.title,
+                    url: `https://www.gov.uk${r.link}`
+                }));
+            } catch (e) { return []; }
+        }
+        async function fetchOpenAlex(query) {
+            try {
+                const res = await fetch(`https://api.openalex.org/works?search=${encodeURIComponent(query)}&per_page=2&sort=cited_by_count:desc`);
+                const data = await res.json();
+                const results = data.results || [];
+                return results.map(w => ({
+                    source: 'OpenAlex (Academic Research)',
+                    title: w.title || w.display_name || 'Untitled work',
+                    url: w.doi || w.id
+                })).filter(r => r.url && r.title);
+            } catch (e) { return []; }
+        }
+        async function fetchFederalRegister(query) {
+            try {
+                const params = new URLSearchParams({ 'conditions[term]': query, per_page: 2 });
+                const res = await fetch(`https://www.federalregister.gov/api/v1/documents.json?${params.toString()}`);
+                const data = await res.json();
+                const results = data.results || [];
+                return results.filter(r => r.html_url && r.title).slice(0, 2).map(r => ({
+                    source: 'Federal Register (US Gov)',
+                    title: r.title,
+                    url: r.html_url
+                }));
+            } catch (e) { return []; }
+        }
+        async function fetchPubMed(query) {
+            try {
+                const searchRes = await fetch(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term=${encodeURIComponent(query)}&retmode=json&retmax=2`);
+                const searchData = await searchRes.json();
+                const ids = searchData.esearchresult?.idlist || [];
+                if (ids.length === 0) return [];
+
+                const summaryRes = await fetch(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=${ids.join(',')}&retmode=json`);
+                const summaryData = await summaryRes.json();
+                return ids.map(id => {
+                    const item = summaryData.result?.[id];
+                    if (!item || !item.title) return null;
+                    return {
+                        source: 'PubMed (US Medical/Science)',
+                        title: item.title,
+                        url: `https://pubmed.ncbi.nlm.nih.gov/${id}/`
+                    };
+                }).filter(Boolean);
+            } catch (e) { return []; }
+        }
+        async function fetchAllResources(query) {
+            const [wiki, cross, epmc, loc, gov, openalex, fedreg, pubmed] = await Promise.all([
+                fetchWikipedia(query),
+                fetchCrossref(query),
+                fetchEuropePMC(query),
+                fetchLoC(query),
+                fetchGovUK(query),
+                fetchOpenAlex(query),
+                fetchFederalRegister(query),
+                fetchPubMed(query)
+            ]);
+            return [...wiki, ...cross, ...epmc, ...loc, ...gov, ...openalex, ...fedreg, ...pubmed].filter(item => item.url);
+        }
+
+        // --- 3. UI GENERATION ---
+        async function processArticle() {
+            const input = document.getElementById('articleInput').value;
+            const resultsDiv = document.getElementById('resultsArea');
+            const actionArea = document.getElementById('actionArea');
+            const loading = document.getElementById('loading');
+
+            if (!input.trim()) return alert("Please paste some text first.");
+            document.getElementById('analyzeBtn').disabled = true;
+            resultsDiv.innerHTML = '';
+            actionArea.style.display = 'none';
+            document.getElementById('finalOutputContainer').style.display = 'none';
+            document.getElementById('previewContainer').style.display = 'none';
+            loading.style.display = 'block';
+
+            const lengthRange = document.getElementById('anchorLengthSelect').value.split('-').map(Number);
+            const anchors = extractAnchorTexts(input, 6, lengthRange[0], lengthRange[1]);
+            if (anchors.length === 0) {
+                loading.style.display = 'none';
+                document.getElementById('analyzeBtn').disabled = false;
+                return resultsDiv.innerHTML = '<p>Not enough substantial text found.</p>';
+            }
+
+            currentRunData = { articleText: input, anchors: [] };
+
+            for (const anchor of anchors) {
+                const links = await fetchAllResources(anchor);
+
+                if (links.length > 0) {
+                    currentRunData.anchors.push({ anchor, links });
+                    renderAnchorGroup(anchor, links, resultsDiv, input);
+                }
+            }
+            loading.style.display = 'none';
+            document.getElementById('analyzeBtn').disabled = false;
+
+            if (resultsDiv.children.length > 0) {
+                actionArea.style.display = 'block';
+                document.getElementById('topActionBar').style.display = 'block';
+                showLinkRatioNote(input);
+                updateSelectedCount();
+                resultsDiv.removeEventListener('change', updateSelectedCount);
+                resultsDiv.addEventListener('change', updateSelectedCount);
+                saveHistoryEntry(currentRunData);
+            } else {
+                resultsDiv.innerHTML = '<p>No suitable external links found for the extracted keywords.</p>';
+                document.getElementById('topActionBar').style.display = 'none';
+            }
+        }
+
+        function renderAnchorGroup(anchor, links, container, articleText) {
+            const group = document.createElement('div');
+            group.className = 'anchor-group';
+            group.dataset.anchor = anchor;
+
+            const contextHtml = buildAnchorContextHtml(anchor, articleText);
+
+            let html = `<span class="anchor-title">Anchor: "${anchor}"</span>
+                        ${contextHtml}
+                        <div class="option-row">
+                            <input type="radio" name="anchor_${anchor.replace(/\s/g, '_')}" value="none" class="option-radio" checked>
+                            <div class="option-content"><span class="option-title">Do not link this phrase</span></div>
+                        </div>`;
+            links.forEach(link => {
+                html += `
+                <div class="option-row">
+                    <input type="radio" name="anchor_${anchor.replace(/\s/g, '_')}" value="${link.url}" class="option-radio">
+                    <div class="option-content">
+                        <div><span class="option-source">${link.source}</span> <span class="option-title">${link.title}</span></div>
+                        <span class="option-url">${link.url}</span>
+                    </div>
+                    <button class="btn-outline" onclick="window.open('${link.url}', '_blank')">Open</button>
+                </div>`;
+            });
+            group.innerHTML = html;
+            container.appendChild(group);
+        }
+
+        function buildAnchorContextHtml(anchor, articleText) {
+            if (!articleText) return '';
+            const stripped = articleText.replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim();
+            const context = getSurroundingContext(stripped, anchor, 90);
+            if (!context) return '';
+            const occurrenceNote = context.occurrences > 1 ? ` <span style="font-weight:600;">(appears ${context.occurrences}\u00d7 in the article)</span>` : '';
+            return `<div class="anchor-context">\u201c${highlightAnchorInSnippet(context.snippet, anchor)}\u201d${occurrenceNote}</div>`;
+        }
+
+        function getSurroundingContext(strippedText, anchor, contextChars) {
+            const matches = findAllWordMatches(strippedText, anchor);
+            if (matches.length === 0) return null;
+            const idx = matches[0].index;
+            const matchLen = matches[0].text.length;
+            const start = Math.max(0, idx - contextChars);
+            const end = Math.min(strippedText.length, idx + matchLen + contextChars);
+            let snippet = strippedText.slice(start, end);
+            if (start > 0) snippet = '\u2026' + snippet;
+            if (end < strippedText.length) snippet = snippet + '\u2026';
+            return { snippet, occurrences: matches.length };
+        }
+
+        function escapeHtmlText(str) {
+            const div = document.createElement('div');
+            div.innerText = str || '';
+            return div.innerHTML;
+        }
+
+        function highlightAnchorInSnippet(snippet, anchor) {
+            const escaped = escapeHtmlText(snippet);
+            const anchorEscaped = escapeHtmlText(anchor);
+            const regex = new RegExp("(" + escapeRegExp(anchorEscaped) + ")", "i");
+            return escaped.replace(regex, '<mark>$1</mark>');
+        }
+
+        function showLinkRatioNote(articleText) {
+            const wordCount = articleText.trim() ? articleText.trim().split(/\s+/).length : 0;
+            const suggestedMin = Math.max(1, Math.round((wordCount / 1000) * 2));
+            const suggestedMax = Math.max(suggestedMin, Math.round((wordCount / 1000) * 5));
+            document.getElementById('linkRatioNote').innerText =
+                `Article is ~${wordCount.toLocaleString()} words. As a rough SEO guideline, ${suggestedMin}\u2013${suggestedMax} external links is a reasonable range \u2014 more than that can start to look like link stuffing.`;
+        }
+
+        function updateSelectedCount() {
+            const count = collectSelectedReplacements().length;
+            const label = `${count} link${count === 1 ? '' : 's'} selected`;
+            const el = document.getElementById('selectedCount');
+            const elTop = document.getElementById('selectedCountTop');
+            if (el) el.innerText = label;
+            if (elTop) elTop.innerText = label;
+            checkLinkWarnings();
+        }
+
+        function checkLinkWarnings() {
+            const replacements = collectSelectedReplacements();
+            const dupBox = document.getElementById('dupWarning');
+            const divBox = document.getElementById('diversityWarning');
+
+            const urlCounts = {};
+            replacements.forEach(r => { urlCounts[r.url] = (urlCounts[r.url] || 0) + 1; });
+            const dupes = Object.keys(urlCounts).filter(u => urlCounts[u] > 1);
+            if (dupes.length > 0) {
+                dupBox.classList.add('visible');
+                dupBox.innerHTML = `<strong>Same page selected more than once:</strong><ul>${dupes.map(u => `<li>${u} (${urlCounts[u]} anchors)</li>`).join('')}</ul>Consider picking a different suggestion for one of these so your outbound links aren't all pointing at the same page.`;
+            } else {
+                dupBox.classList.remove('visible');
+                dupBox.innerHTML = '';
+            }
+
+            if (replacements.length >= 2) {
+                const domainCounts = {};
+                replacements.forEach(r => {
+                    let domain = r.url;
+                    try { domain = new URL(r.url).hostname.replace(/^www\./, ''); } catch (e) { /* keep raw url */ }
+                    domainCounts[domain] = (domainCounts[domain] || 0) + 1;
+                });
+                const topDomain = Object.keys(domainCounts).sort((a, b) => domainCounts[b] - domainCounts[a])[0];
+                const topShare = domainCounts[topDomain] / replacements.length;
+                if (topShare >= 0.6) {
+                    divBox.classList.add('visible');
+                    divBox.innerHTML = `<strong>Low source diversity:</strong> ${domainCounts[topDomain]} of ${replacements.length} selected links point to <strong>${topDomain}</strong>. A mix of source types usually reads as more naturally researched.`;
+                } else {
+                    divBox.classList.remove('visible');
+                    divBox.innerHTML = '';
+                }
+            } else {
+                divBox.classList.remove('visible');
+                divBox.innerHTML = '';
+            }
+        }
+
+        // --- 4. FORMATTING & LINK PLACEMENT ---
+        function escapeRegExp(string) { return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+        function detectFormat(text) {
+            const val = document.getElementById('formatSelect').value;
+            if (val !== 'auto') return val;
+
+            if (/<[a-z][\s\S]*>/i.test(text)) return 'html';
+            if (/\[.+?\]\(.+?\)/.test(text) || /#{1,6}\s/.test(text) || /\*\*.*?\*\*/.test(text)) return 'markdown';
+            return 'plaintext';
+        }
+
+        function placeLinks() {
+            let content = document.getElementById('articleInput').value;
+            const format = detectFormat(content);
+            const replacements = collectSelectedReplacements();
+            if (replacements.length === 0) return alert("No links were selected to place.");
+
+            const rel = getRelAttribute();
+            let result;
+            if (format === 'html') {
+                result = insertLinksIntoHTML(content, replacements, rel);
+            } else if (format === 'markdown') {
+                result = insertLinksIntoMarkdown(content, replacements);
+            } else {
+                result = insertLinksIntoPlainText(content, replacements, rel);
+            }
+            showFinalOutput(result);
+            renderPreview(result, format);
+        }
+
+        function collectSelectedReplacements() {
+            const groups = document.querySelectorAll('.anchor-group');
+            const replacements = [];
+            groups.forEach(group => {
+                const anchor = group.dataset.anchor;
+                const checkedInput = group.querySelector(`input[type="radio"]:checked`);
+                const selected = checkedInput.value;
+                if (selected !== 'none') {
+                    const titleEl = checkedInput.closest('.option-row').querySelector('.option-title');
+                    replacements.push({ anchor, url: selected, title: titleEl ? titleEl.innerText : anchor });
+                }
+            });
+            return replacements;
+        }
+
+        function getRelAttribute() {
+            return document.getElementById('nofollowToggle').checked ? 'nofollow noopener noreferrer' : 'noopener noreferrer';
+        }
+
+        function showFinalOutput(content) {
+            const outputArea = document.getElementById('finalOutput');
+            const container = document.getElementById('finalOutputContainer');
+            outputArea.value = content;
+            container.style.display = 'block';
+            outputArea.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function renderPreview(content, format) {
+            const previewContainer = document.getElementById('previewContainer');
+            const previewContent = document.getElementById('previewContent');
+            if (format === 'markdown') {
+                previewContent.innerHTML = content
+                    .replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
+                    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>')
+                    .replace(/\n/g, '<br>');
+            } else {
+                previewContent.innerHTML = content;
+            }
+            previewContainer.style.display = 'block';
+        }
+
+        function findAllWordMatches(text, anchor) {
+            const regex = new RegExp("\\b(" + escapeRegExp(anchor) + ")\\b", "gi");
+            const matches = [];
+            let m;
+            while ((m = regex.exec(text)) !== null) {
+                matches.push({ index: m.index, text: m[0] });
+                if (m.index === regex.lastIndex) regex.lastIndex++;
+            }
+            return matches;
+        }
+
+        function pickClosestMatch(matches, targetPos) {
+            let best = null, bestDist = Infinity;
+            matches.forEach(m => {
+                const dist = Math.abs(m.index - targetPos);
+                if (dist < bestDist) { bestDist = dist; best = m; }
+            });
+            return best;
+        }
+
+        function pickSpacedMatch(matches, targetPos, totalLength, placedFractions) {
+            const spaced = matches.filter(m => {
+                const frac = m.index / totalLength;
+                return !placedFractions.some(pf => Math.abs(pf - frac) < MIN_SPACING_FRACTION);
+            });
+            return pickClosestMatch(spaced.length > 0 ? spaced : matches, targetPos);
+        }
+
+        function spansOverlap(aStart, aEnd, spans) {
+            return spans.some(s => aStart < s.end && aEnd > s.start);
+        }
+
+        function insertLinksIntoHTML(htmlString, replacements, rel) {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = htmlString;
+            const relAttr = rel || 'noopener noreferrer';
+            const placedFractions = [];
+
+            replacements.forEach((rep, i) => {
+                const { flatText, nodeRanges } = buildFlatTextIndex(tempDiv);
+                if (!flatText) return;
+
+                const targetPos = ((i + 0.5) / replacements.length) * flatText.length;
+                const matches = findAllWordMatches(flatText, rep.anchor);
+                const validMatches = matches.filter(m => {
+                    const end = m.index + m.text.length;
+                    return nodeRanges.some(r => m.index >= r.start && end <= r.end);
+                });
+                const chosen = pickSpacedMatch(validMatches, targetPos, flatText.length, placedFractions);
+                if (!chosen) return;
+
+                const range = nodeRanges.find(r => chosen.index >= r.start && (chosen.index + chosen.text.length) <= r.end);
+                const node = range.node;
+                const localIndex = chosen.index - range.start;
+
+                const afterNode = node.splitText(localIndex);
+                afterNode.nodeValue = afterNode.nodeValue.substring(chosen.text.length);
+
+                const a = document.createElement('a');
+                a.href = rep.url;
+                a.target = "_blank";
+                a.setAttribute('rel', relAttr);
+                a.className = 'added-link';
+                a.textContent = chosen.text;
+
+                node.parentNode.insertBefore(a, afterNode);
+                placedFractions.push(chosen.index / flatText.length);
+            });
+            return tempDiv.innerHTML;
+        }
+
+        function buildFlatTextIndex(root) {
+            const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+            let node;
+            let flatText = '';
+            const nodeRanges = [];
+            while ((node = walker.nextNode())) {
+                let ancestor = node.parentNode;
+                let skip = false;
+                while (ancestor && ancestor !== root) {
+                    if (['A', 'SCRIPT', 'STYLE'].includes(ancestor.nodeName)) { skip = true; break; }
+                    ancestor = ancestor.parentNode;
+                }
+                if (skip) continue;
+                const start = flatText.length;
+                flatText += node.nodeValue;
+                nodeRanges.push({ node, start, end: flatText.length });
+            }
+            return { flatText, nodeRanges };
+        }
+
+        function insertLinksIntoMarkdown(mdString, replacements) {
+            let result = mdString;
+            let usedSpans = [];
+            const placedFractions = [];
+            replacements.forEach((rep, i) => {
+                const targetPos = ((i + 0.5) / replacements.length) * result.length;
+                const matches = findAllWordMatches(result, rep.anchor)
+                    .filter(m => !spansOverlap(m.index, m.index + m.text.length, usedSpans));
+                const chosen = pickSpacedMatch(matches, targetPos, result.length, placedFractions);
+                if (!chosen) return;
+
+                const linkMd = `[${chosen.text}](${rep.url})`;
+                const before = result.slice(0, chosen.index);
+                const after = result.slice(chosen.index + chosen.text.length);
+                result = before + linkMd + after;
+
+                const delta = linkMd.length - chosen.text.length;
+                usedSpans = usedSpans.map(s => s.start > chosen.index ? { start: s.start + delta, end: s.end + delta } : s);
+                usedSpans.push({ start: before.length, end: before.length + linkMd.length });
+                placedFractions.push(chosen.index / result.length);
+            });
+            return result;
+        }
+
+        function insertLinksIntoPlainText(text, replacements, rel) {
+            let result = text;
+            let usedSpans = [];
+            const placedFractions = [];
+            const relAttr = rel || 'noopener noreferrer';
+            replacements.forEach((rep, i) => {
+                const targetPos = ((i + 0.5) / replacements.length) * result.length;
+                const matches = findAllWordMatches(result, rep.anchor)
+                    .filter(m => !spansOverlap(m.index, m.index + m.text.length, usedSpans));
+                const chosen = pickSpacedMatch(matches, targetPos, result.length, placedFractions);
+                if (!chosen) return;
+
+                const linkHtml = `<a href="${rep.url}" target="_blank" rel="${relAttr}" class="added-link">${chosen.text}</a>`;
+                const before = result.slice(0, chosen.index);
+                const after = result.slice(chosen.index + chosen.text.length);
+                result = before + linkHtml + after;
+
+                const delta = linkHtml.length - chosen.text.length;
+                usedSpans = usedSpans.map(s => s.start > chosen.index ? { start: s.start + delta, end: s.end + delta } : s);
+                usedSpans.push({ start: before.length, end: before.length + linkHtml.length });
+                placedFractions.push(chosen.index / result.length);
+            });
+            return result;
+        }
+
+        function copyToClipboard() {
+            const output = document.getElementById('finalOutput');
+            output.select();
+            document.execCommand('copy');
+            alert('Copied to clipboard!');
+        }
+
+        // --- 5. Run history (localStorage) & JSON export ---
+
+        function loadRunHistory() {
+            try {
+                const raw = localStorage.getItem(HISTORY_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) { return []; }
+        }
+
+        function persistRunHistory(list) {
+            try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, HISTORY_LIMIT))); }
+            catch (e) { console.error('History save failed (storage may be full):', e); }
+        }
+
+        function saveHistoryEntry(runData) {
+            const list = loadRunHistory();
+            list.unshift({
+                id: `run_${Date.now()}`,
+                timestamp: Date.now(),
+                articleSnippet: runData.articleText.slice(0, 160),
+                anchorCount: runData.anchors.length,
+                data: runData
+            });
+            persistRunHistory(list);
+        }
+
+        function removeHistoryEntry(id) {
+            persistRunHistory(loadRunHistory().filter(e => e.id !== id));
+            renderHistoryList();
+        }
+
+        function clearRunHistory() {
+            if (!confirm('Delete all saved run history? This cannot be undone.')) return;
+            localStorage.removeItem(HISTORY_KEY);
+            renderHistoryList();
+        }
+
+        function openHistoryModal() {
+            renderHistoryList();
+            document.getElementById('historyModal').classList.add('visible');
+        }
+
+        function closeHistoryModal() {
+            document.getElementById('historyModal').classList.remove('visible');
+        }
+
+        function renderHistoryList() {
+            const list = loadRunHistory();
+            const container = document.getElementById('historyListContainer');
+            if (list.length === 0) {
+                container.innerHTML = '<p style="color:var(--text-light); text-align:center; padding:2rem 0;">No saved runs yet. Every completed scan is saved automatically.</p>';
+                return;
+            }
+            container.innerHTML = list.map(entry => `
+                <div class="history-entry">
+                    <div style="min-width:0;">
+                        <div style="font-weight:600; font-size:0.9rem;">${new Date(entry.timestamp).toLocaleString()}</div>
+                        <div class="history-entry-meta">${entry.anchorCount} anchor${entry.anchorCount === 1 ? '' : 's'} found</div>
+                        <div class="history-entry-snippet">${entry.articleSnippet}...</div>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:0.35rem; align-items:flex-end;">
+                        <button class="btn-outline btn-small" onclick="loadHistoryEntry('${entry.id}')">Load</button>
+                        <button class="btn-outline btn-small" style="color:var(--danger); border-color:var(--danger);" onclick="removeHistoryEntry('${entry.id}')">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadHistoryEntry(id) {
+            const entry = loadRunHistory().find(e => e.id === id);
+            if (!entry) return;
+
+            currentRunData = entry.data;
+            document.getElementById('articleInput').value = entry.data.articleText;
+
+            const resultsDiv = document.getElementById('resultsArea');
+            resultsDiv.innerHTML = '';
+            entry.data.anchors.forEach(a => renderAnchorGroup(a.anchor, a.links, resultsDiv, entry.data.articleText));
+
+            document.getElementById('actionArea').style.display = 'block';
+            document.getElementById('topActionBar').style.display = 'block';
+            document.getElementById('finalOutputContainer').style.display = 'none';
+            document.getElementById('previewContainer').style.display = 'none';
+            showLinkRatioNote(entry.data.articleText);
+            updateSelectedCount();
+            resultsDiv.removeEventListener('change', updateSelectedCount);
+            resultsDiv.addEventListener('change', updateSelectedCount);
+
+            closeHistoryModal();
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var footerYearEl = document.getElementById('footerYear');
+            if (footerYearEl) footerYearEl.textContent = new Date().getFullYear();
+
+            var toggle = document.getElementById('navToggle');
+            var nav = document.getElementById('siteNav');
+            if (toggle && nav) {
+                toggle.addEventListener('click', function () {
+                    var isOpen = nav.classList.toggle('is-open');
+                    toggle.setAttribute('aria-expanded', isOpen);
+                });
+            }
+            document.querySelectorAll('.has-dropdown > .site-nav__link').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    if (window.innerWidth > 860) return;
+                    var parent = btn.closest('.has-dropdown');
+                    var isOpen = parent.classList.toggle('is-open');
+                    btn.setAttribute('aria-expanded', isOpen);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
